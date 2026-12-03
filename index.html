@@ -1,0 +1,231 @@
+
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+
+    <link rel="stylesheet" href="./resources/ol.css">
+    <link rel="stylesheet" href="resources/fontawesome-all.min.css">
+    <link href="resources/photon-geocoder-autocomplete.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="./resources/ol-layerswitcher.css">
+    <link rel="stylesheet" href="./resources/qgis2web.css">
+
+    <style>
+    html, body {
+        background-color: #ffffff;
+    }
+    .ol-control > * {
+        background-color: #f8f8f8!important;
+        color: #444444!important;
+        border-radius: 0px;
+    }
+    .ol-attribution a, .gcd-gl-input::placeholder, .search-layer-input-search::placeholder {
+        color: #444444!important;
+    }
+    .search-layer-input-search {
+        background-color: #f8f8f8!important;
+    }
+    .ol-control > *:focus, .ol-control >*:hover {
+        background-color: rgba(248, 248, 248, 0.7)!important;
+    }
+    .ol-control {
+        background-color: rgba(255,255,255,.4) !important;
+        padding: 2px !important;
+    }
+
+    html, body, #map {
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        margin: 0;
+    }
+
+    /* Passwortschutz */
+    #password-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 999999;
+        background: #263746;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: Arial, sans-serif;
+    }
+
+    .password-box {
+        background: white;
+        padding: 40px;
+        border-radius: 12px;
+        width: 320px;
+        max-width: calc(100% - 80px);
+        text-align: center;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    }
+
+    .password-box h2 {
+        color: #263746;
+        margin-top: 0;
+    }
+
+    .password-box p {
+        color: #666;
+    }
+
+    .password-box input {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 16px;
+    }
+
+    .password-box button {
+        width: 100%;
+        padding: 12px;
+        background: #263746;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    .password-box button:hover {
+        background: #3d566b;
+    }
+
+    #password-error {
+        color: #d93025;
+        margin-bottom: 0;
+        font-size: 14px;
+    }
+
+    /* Impressum-Link */
+    #impressum-link {
+        position: fixed;
+        bottom: 12px;
+        right: 12px;
+        z-index: 1000001;
+        background: white;
+        padding: 9px 14px;
+        border-radius: 5px;
+        box-shadow: 0 1px 5px rgba(0,0,0,0.3);
+        font-family: Arial, sans-serif;
+        font-size: 13px;
+    }
+
+    #impressum-link a {
+        color: #263746;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    #impressum-link a:hover {
+        text-decoration: underline;
+    }
+    </style>
+
+    <link rel="stylesheet" href="./custom_code/custom.css">
+    <title>Geschützte Karte</title>
+</head>
+
+<body>
+
+    <!-- Passwortabfrage -->
+    <div id="password-screen">
+        <div class="password-box">
+            <h2>Geschützter Kartenbereich</h2>
+            <p>Bitte Passwort eingeben, um die Karte aufzurufen.</p>
+
+            <form id="password-form">
+                <input
+                    type="password"
+                    id="password-input"
+                    placeholder="Passwort eingeben"
+                    autocomplete="current-password"
+                    required
+                >
+                <br><br>
+                <button type="submit">Karte öffnen</button>
+            </form>
+
+            <p id="password-error"></p>
+        </div>
+    </div>
+
+    <!-- Karte -->
+    <div id="map">
+        <div id="popup" class="ol-popup">
+            <a href="#" id="popup-closer" class="ol-popup-closer"></a>
+            <div id="popup-content"></div>
+        </div>
+    </div>
+
+    <!-- Impressum-Link -->
+    <div id="impressum-link">
+        <a
+            href="https://www.avacon-netz.de/de/avacon-netz/das-unternehmen-avacon-netz/impressum.html"
+            target="_blank"
+            rel="noopener noreferrer">
+            Impressum
+        </a>
+    </div>
+
+    <!-- Passwortprüfung -->
+    <script>
+    document.getElementById("password-form").addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const password = "Avacon0815";
+        const enteredPassword = document.getElementById("password-input").value;
+
+        if (enteredPassword === password) {
+            document.getElementById("password-screen").style.display = "none";
+        } else {
+            document.getElementById("password-error").textContent =
+                "Falsches Passwort! Bitte erneut versuchen.";
+
+            document.getElementById("password-input").value = "";
+            document.getElementById("password-input").focus();
+        }
+    });
+
+    window.addEventListener("load", function() {
+        document.getElementById("password-input").focus();
+    });
+    </script>
+
+    <!-- QGIS2web Skripte -->
+    <script src="resources/qgis2web_expressions.js"></script>
+    <script src="./resources/functions.js"></script>
+    <script src="./resources/ol.js"></script>
+    <script src="./resources/ol-layerswitcher.js"></script>
+    <script src="resources/photon-geocoder-autocomplete.min.js"></script>
+    <script src="resources/olms.js"></script>
+
+    <script src="layers/Flurstcke_copy_3.js"></script>
+    <script src="layers/Trasse_4.js"></script>
+    <script src="layers/Punktlayer_5.js"></script>
+    <script src="layers/BestandGasMD_6.js"></script>
+    <script src="layers/Bestand1kV_7.js"></script>
+    <script src="layers/Bestand20kV_8.js"></script>
+
+    <script src="styles/Flurstcke_copy_3_style.js"></script>
+    <script src="styles/Trasse_4_style.js"></script>
+    <script src="styles/Punktlayer_5_style.js"></script>
+    <script src="styles/BestandGasMD_6_style.js"></script>
+    <script src="styles/Bestand1kV_7_style.js"></script>
+    <script src="styles/Bestand20kV_8_style.js"></script>
+
+    <script src="./layers/layers.js" type="text/javascript"></script>
+    <script src="./resources/Autolinker.min.js"></script>
+    <script src="./resources/qgis2web.js"></script>
+    <script src="./custom_code/custom.js"></script>
+
+</body>
+</html>
